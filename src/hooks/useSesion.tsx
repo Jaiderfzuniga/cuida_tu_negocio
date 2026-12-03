@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Negocio, Perfil } from '../types';
 import { cargarSesion } from '../services/store';
 import { supabase } from '../services/supabase';
@@ -11,14 +11,23 @@ export function SesionProvider({ children }: { children: ReactNode }) {
   const [negocio, setNegocio] = useState<Negocio | null>(null);
   const [cargando, setCargando] = useState(true);
 
-  const refrescar = useCallback(async () => {
-    try {
-      const s = await cargarSesion();
-      setPerfil(s.perfil);
-      setNegocio(s.negocio);
-    } finally {
-      setCargando(false); // nunca dejar la pantalla en «Cargando…» si algo falla
-    }
+  // Si ya hay una recarga en curso, se reutiliza: al ingresar, la página y el aviso de Supabase
+  // pedían la sesión a la vez y se repetían las mismas consultas.
+  const enCurso = useRef<Promise<void> | null>(null);
+  const refrescar = useCallback(() => {
+    if (enCurso.current) return enCurso.current;
+    const p = (async () => {
+      try {
+        const s = await cargarSesion();
+        setPerfil(s.perfil);
+        setNegocio(s.negocio);
+      } finally {
+        setCargando(false); // nunca dejar la pantalla en «Cargando…» si algo falla
+        enCurso.current = null;
+      }
+    })();
+    enCurso.current = p;
+    return p;
   }, []);
 
   useEffect(() => {

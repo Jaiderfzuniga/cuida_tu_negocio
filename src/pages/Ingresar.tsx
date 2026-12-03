@@ -4,7 +4,7 @@ import { Pagina } from '../components/Pagina';
 import { CampoClave } from '../components/CampoClave';
 import { Chica } from '../components/Robot';
 import { useSesion } from '../hooks/useSesion';
-import { ingresar, perfilActual, recuperarClave, registrar } from '../services/store';
+import { ingresar, recuperarClave, registrar } from '../services/store';
 
 export default function Ingresar() {
   const [params] = useSearchParams();
@@ -21,8 +21,9 @@ export default function Ingresar() {
     e.preventDefault();
     setMsg(null); setEnviando(true);
     try {
-      if (registro) await registrar(email.trim(), clave); else await ingresar(email.trim(), clave);
-      if (!(await perfilActual())) { setMsg({ t: 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y luego ingresa.' }); return; }
+      // La respuesta de Supabase ya dice si hay sesión: no hace falta otra consulta para comprobarlo.
+      const conSesion = registro ? await registrar(email.trim(), clave) : await ingresar(email.trim(), clave);
+      if (!conSesion) { setMsg({ t: 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y luego ingresa.' }); return; }
       await refrescar();
       nav(registro ? '/negocio' : '/');
     } catch (err) {

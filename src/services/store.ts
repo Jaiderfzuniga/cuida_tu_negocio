@@ -17,13 +17,14 @@ const guardar = (d: Demo) => { try { localStorage.setItem(LS, JSON.stringify(d))
 const uid = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now() + Math.random()));
 
 // ───────── Sesión ─────────
-export async function registrar(email: string, clave: string): Promise<void> {
+/** Devuelve true si la cuenta quedó con sesión abierta; false si primero hay que confirmar el correo. */
+export async function registrar(email: string, clave: string): Promise<boolean> {
   if (supabase) {
     // El consentimiento (Ley 1581) queda registrado con fecha en la tabla perfil.
-    const { error } = await supabase.auth.signUp({ email, password: clave,
+    const { data, error } = await supabase.auth.signUp({ email, password: clave,
       options: { data: { consentimiento: true }, emailRedirectTo: location.origin + import.meta.env.BASE_URL } });
     if (error) throw new Error(traducir(error.message));
-    return;
+    return !!data.session; // sin sesión = Supabase espera la confirmación por correo
   }
   const d = leer();
   if (d.usuarios.some((u) => u.email === email)) throw new Error('Ya existe una cuenta con ese correo.');
@@ -31,18 +32,21 @@ export async function registrar(email: string, clave: string): Promise<void> {
   // En demo, el primer correo que contenga «investigador» recibe el rol de investigador.
   d.usuarios.push({ email, clave, id, rol: email.includes('investigador') ? 'investigador' : 'propietario' });
   d.sesion = id; guardar(d);
+  return true;
 }
 
-export async function ingresar(email: string, clave: string): Promise<void> {
+/** Devuelve true si quedó con sesión abierta. */
+export async function ingresar(email: string, clave: string): Promise<boolean> {
   if (supabase) {
-    const { error } = await supabase.auth.signInWithPassword({ email, password: clave });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password: clave });
     if (error) throw new Error(traducir(error.message));
-    return;
+    return !!data.session;
   }
   const d = leer();
   const u = d.usuarios.find((x) => x.email === email && x.clave === clave);
   if (!u) throw new Error('Correo o contraseña incorrectos.');
   d.sesion = u.id; guardar(d);
+  return true;
 }
 
 export async function recuperarClave(email: string): Promise<void> {
