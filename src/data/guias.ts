@@ -17,7 +17,11 @@ export interface Guia {
   equipo: Equipo;
   /** Solo se destaca si el negocio usa alguna de estas plataformas. */
   plataformas?: Plataforma[];
-  secciones: { titulo: string; pasos: string[] }[];
+  /**
+   * `evitar`: lista de lo que no se debe hacer; cada punto lleva una ✕ roja en vez de número.
+   * Un paso con `alerta` se resalta en rojo.
+   */
+  secciones: { titulo: string; pasos: (string | { texto: string; alerta: true })[]; evitar?: true }[];
   /** Cada cuánto hacerlo (RF-09) o qué revisar. */
   frecuencia?: string;
   fuente: { nombre: string; url: string };
@@ -25,6 +29,8 @@ export interface Guia {
   otrasFuentes?: { nombre: string; url: string }[];
   /** Herramientas del catálogo que explica esta guía. */
   herramientas: string[];
+  /** Apps del catálogo que ayudan a cumplir la guía, con lo que hacen por el negocio (se muestran con su logo). */
+  apps?: { id: string; texto: string }[];
 }
 
 export const GUIAS: Guia[] = [
@@ -319,6 +325,58 @@ export const GUIAS: Guia[] = [
     ],
     herramientas: ['P-35'],
   },
+  {
+    id: 'contrasena-segura',
+    funcion: 'Proteger',
+    titulo: 'Cómo crear una contraseña fuerte y segura',
+    para: 'Que nadie adivine la clave de tu correo, tus redes o tus apps de pago, y que si una se filtra no caigan las demás.',
+    equipo: 'todos',
+    secciones: [
+      { titulo: 'Créala con una frase', pasos: [
+        'Piensa en 3 o 4 palabras que no tengan nada que ver entre sí y que solo tú recuerdes. Por ejemplo: mango, bicicleta, nube, tambor.',
+        'Únelas y pon en mayúscula la primera letra de cada una: MangoBicicletaNubeTambor.',
+        'Agrega un número y un símbolo en medio o al final: MangoBicicleta7NubeTambor!',
+        'Revisa que tenga al menos 12 caracteres. Mientras más larga, más difícil de adivinar.',
+        { texto: 'No copies el ejemplo de esta guía: arma tu propia frase.', alerta: true },
+      ] },
+      { titulo: 'Lo que nunca debe llevar', evitar: true, pasos: [
+        'Tu nombre, el del negocio, el de tus hijos o el de tu mascota.',
+        'Tu fecha de cumpleaños, tu número de celular o de cédula, o tu dirección.',
+        'Secuencias o letras seguidas del teclado, como 1234, abcd o qwerty.',
+        'Palabras fáciles, como «contraseña», «clave123» o «entrar».',
+        'Tildes, la ñ o espacios al inicio o al final: algunas apps no los aceptan.',
+      ] },
+      { titulo: 'Una contraseña distinta para cada app', pasos: [
+        'Usa una contraseña diferente para el correo, Facebook, Instagram, TikTok y cada app de pago. Si roban una, las demás siguen protegidas.',
+        'Cuida más la del correo: con ella se pueden recuperar todas tus otras cuentas.',
+        'No la compartas por WhatsApp ni la dictes por teléfono, ni siquiera a un empleado o familiar.',
+        'No la pegues en un papel junto a la caja o al computador. Si la escribes, guárdala bajo llave.',
+      ] },
+      { titulo: 'Las claves de números de Nequi, DaviPlata y Bancolombia', pasos: [
+        'No uses fechas importantes, el final de tu cédula o tu celular, ni números seguidos o repetidos (1234, 1111).',
+      ] },
+      { titulo: 'Deja que una app las recuerde por ti', pasos: [
+        'Abre el Gestor de contraseñas de Google (passwords.google.com) con la cuenta de Google del negocio, o instala Bitwarden.',
+        'Cuando una página o app te pida crear una contraseña, acepta la contraseña segura que te sugiere: la crea y la guarda por ti.',
+        'Desde ese momento solo tienes que recordar una clave: la de tu cuenta de Google o la contraseña maestra de Bitwarden. Esa sí, créala con los pasos de arriba.',
+      ] },
+    ],
+    apps: [
+      { id: 'P-28', texto: 'Crea contraseñas fuertes, las guarda y las escribe sola en tus apps. Ya viene con tu cuenta de Google.' },
+      { id: 'P-04', texto: 'Otra opción para guardar todas tus contraseñas cifradas, en el celular y en el computador.' },
+      { id: 'I-05', texto: 'Revisa las contraseñas que guardaste y te avisa cuáles son débiles, están repetidas o se filtraron.' },
+      { id: 'I-04', texto: 'Te dice si tu correo apareció en una filtración de datos (la página está en inglés).' },
+      { id: 'P-06', texto: 'Un segundo candado: aunque roben tu contraseña, sin el código de tu celular no entran a tu correo ni a tus redes.' },
+    ],
+    frecuencia: 'Si una app te avisa que una contraseña se filtró, cámbiala ese mismo día. Y recuerda: la contraseña sola no basta, activa también la verificación en dos pasos.',
+    fuente: { nombre: 'Ayuda de la Cuenta de Google: cómo crear una contraseña segura', url: 'https://support.google.com/accounts/answer/32040?hl=es-419' },
+    otrasFuentes: [
+      { nombre: 'INCIBE: gestión de contraseñas seguras', url: 'https://www.incibe.es/ciudadania/tematicas/contrasenas-seguras' },
+      { nombre: 'Ayuda de Google: Administrador de contraseñas', url: 'https://support.google.com/accounts/answer/6208650?hl=es-419' },
+      { nombre: 'Bitwarden: generador de contraseñas', url: 'https://bitwarden.com/es-la/help/generator/' },
+    ],
+    herramientas: ['P-28', 'P-04', 'I-05'],
+  },
 
   // ───────── Identificar: reconocer fraudes (RF-12) ─────────
   {
@@ -359,6 +417,7 @@ const GUIA_PROPIA: Record<string, string> = {
   'R-05': 'copia-whatsapp-android', 'R-06': 'copia-android', 'R-07': 'copia-iphone', 'R-04': 'copia-computador',
   'P-09': 'dos-pasos-whatsapp', 'P-16': 'dos-pasos-google', 'P-17': 'dos-pasos-meta', 'P-18': 'nequi',
   'P-35': 'dos-pasos-tiktok', 'P-36': 'dos-pasos-meta', 'P-37': 'daviplata', 'P-38': 'bancolombia',
+  'P-28': 'contrasena-segura', 'P-04': 'contrasena-segura',
 };
 export function guiaPropiaDe(herramientaId: string, celular?: 'android' | 'iphone'): Guia | undefined {
   if (herramientaId === 'R-05') return guiaDe(herramientaId, celular);
