@@ -2,6 +2,17 @@
 
 Registro de la evolución de la plataforma para la trazabilidad del trabajo de grado.
 
+## v2.7.7 — Guía para crear una contraseña segura (5 dic. 2026)
+
+El investigador pidió agregar en «Guías» una guía que enseñe a crear una contraseña fuerte y que diga qué apps del catálogo ayudan a proteger las demás. Revisó cómo quedaba en su computador y pidió resaltar lo que no se debe hacer antes de subirla (HU-42).
+
+- **Nueva guía «Cómo crear una contraseña fuerte y segura» (Proteger):** cómo armarla con una frase de 3 o 4 palabras, de al menos 12 caracteres; lo que nunca debe llevar; una contraseña distinta para cada app; cómo elegir la clave de números de Nequi, DaviPlata y Bancolombia, y cómo dejar que una app las recuerde.
+- **Lo que no se debe hacer, en rojo:** «Lo que nunca debe llevar» usa una ✕ roja en cada punto, y el aviso «No copies el ejemplo de esta guía» va en rojo y en negrita.
+- **Apps que te ayudan a proteger tus otras apps:** con su logo y enlace, todas del catálogo: Gestor de contraseñas de Google, Bitwarden, Revisión de contraseñas de Google, Have I Been Pwned y Google Authenticator. No se agregaron herramientas.
+- En «Herramientas», el Gestor de contraseñas de Google y Bitwarden tienen ahora el botón «Ver guía paso a paso».
+- Fuentes oficiales: Ayuda de la Cuenta de Google, INCIBE, Ayuda del Administrador de contraseñas de Google y Bitwarden.
+- Archivos: `src/data/guias.ts`, `src/pages/Guias.tsx`, `src/styles/index.css` (color rojo para modo claro y oscuro) y `tests/guias.test.ts`.
+
 ## v2.7.6 — Botón para ver la contraseña (20 nov. 2026)
 
 El investigador notó que al crear la cuenta o ingresar no había forma de comprobar si la contraseña se había escrito bien. Pidió un botón para verla y revisó cómo quedaba antes de subirlo (HU-41).
