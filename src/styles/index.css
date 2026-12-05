@@ -29,6 +29,7 @@
   --anillo-pista: #d8d5e4;
   --anillo-lado: #a9a5ba;
   --acento: #ff7a4d;
+  --rojo-texto: #ff6b6b;
   /* Oscuro liso: con tan poco contraste, la textura se ve pixelada. */
   --papel: none;
   color-scheme: dark;
@@ -44,6 +45,7 @@
   --verde-texto: #0b7640;
   --azul-texto: #1f5fd6;
   --naranja-texto: #bd3a0b;
+  --rojo-texto: #c8102e;
   --ambar: #e09a10;
   --ambar-texto: #805300;
   --pista: rgb(0 0 0 / 0.12);

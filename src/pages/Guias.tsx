@@ -34,6 +34,7 @@ const corto = (g: Guia) => g.titulo
   .replace('Verificación en dos pasos de ', 'Verificación en dos pasos: ')
   .replace('Autenticación en dos pasos de ', 'Verificación en dos pasos: ')
   .replace('Cómo reconocer un mensaje o enlace falso', 'Reconocer fraudes')
+  .replace('Cómo crear una contraseña fuerte y segura', 'Contraseña segura')
   .replace('Clave dinámica y bloqueo de Nequi', 'Nequi: clave y bloqueo')
   .replace('Proteger tu DaviPlata', 'DaviPlata: clave y bloqueo')
   .replace('Clave Dinámica de Bancolombia', 'Bancolombia: Clave Dinámica');
@@ -46,15 +47,42 @@ function Pasos({ g }: { g: Guia }) {
         <div key={s.titulo}>
           <h3 className="m-0 text-[18px] font-extrabold">{s.titulo}</h3>
           <ol className="m-0 mt-3 flex list-none flex-col gap-3 p-0">
-            {s.pasos.map((p, i) => (
-              <li key={i} className="flex items-baseline gap-4">
-                <span className="w-7 flex-none font-display text-[28px] font-black leading-none" style={{ color: c.texto }}>{i + 1}</span>
-                <span className="text-[17px] leading-snug">{p}</span>
-              </li>
-            ))}
+            {s.pasos.map((p, i) => {
+              const alerta = typeof p !== 'string';
+              const rojo = alerta || s.evitar;
+              return (
+                <li key={i} className="flex items-baseline gap-4">
+                  <span className="w-7 flex-none font-display text-[28px] font-black leading-none" style={{ color: rojo ? 'var(--rojo-texto)' : c.texto }}>{s.evitar ? '✕' : i + 1}</span>
+                  <span className={`text-[17px] leading-snug ${alerta ? 'font-extrabold' : ''}`} style={alerta ? { color: 'var(--rojo-texto)' } : undefined}>{alerta ? p.texto : p}</span>
+                </li>
+              );
+            })}
           </ol>
         </div>
       ))}
+      {g.apps && (
+        <div>
+          <h3 className="m-0 text-[18px] font-extrabold">Apps que te ayudan a proteger tus otras apps</h3>
+          <p className="m-0 mt-1 text-[15px] text-suave">Todas están en Herramientas y son gratis.</p>
+          <ul className="m-0 mt-3 flex list-none flex-col gap-4 p-0">
+            {g.apps.map(({ id, texto }) => {
+              const h = CATALOGO.find((x) => x.id === id);
+              if (!h) return null;
+              const nombre = h.nombre.split(' (')[0].replace(' – ', ': ');
+              return (
+                <li key={id} className="flex items-start gap-3">
+                  <Logo h={h} tam={44} />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[17px] font-extrabold leading-tight">{nombre}</div>
+                    <div className="mt-1 text-[16px] leading-snug text-suave">{texto}</div>
+                    <a href={h.url} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-[15px] font-bold text-texto underline underline-offset-4">{h.textoUrl ?? `Abrir ${nombre}`} ↗</a>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
       {g.frecuencia && (
         <p className="ayuda m-0 text-[16px] leading-snug" style={{ ['--ayuda-color' as string]: c.texto }}>
           <strong className="ayuda-titulo">{g.funcion === 'Recuperar' ? '¿Cada cuánto?' : 'Ten en cuenta'}</strong>{g.frecuencia}
