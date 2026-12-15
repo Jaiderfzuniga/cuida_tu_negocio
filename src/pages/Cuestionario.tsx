@@ -17,6 +17,16 @@ export default function Cuestionario() {
   const [r, setR] = useState<Respuestas>({});
   const [guardando, setGuardando] = useState(false);
   const p = preguntas[Math.min(i, Math.max(0, preguntas.length - 1))];
+  // Primer toque marca la opción; tocar otra vez la opción ya marcada pasa a la siguiente
+  // (pedido del usuario), así el botón «Siguiente» sigue sirviendo. Funciona igual en celular.
+  // En la última no avanza: guardar sigue siendo con «Ver mi resultado».
+  function elegir(opcionId: string) {
+    if (r[p.id] === opcionId) {
+      if (i < preguntas.length - 1) setI(i + 1);
+      return;
+    }
+    setR((prev) => ({ ...prev, [p.id]: opcionId }));
+  }
 
   // El escudo se llena según las preguntas respondidas de cada función.
   const conteo = Object.fromEntries(FUNCIONES.map((f) => {
@@ -69,7 +79,7 @@ export default function Cuestionario() {
       <h2 key={p.id} className="aparecer m-0 mt-4 max-w-[700px] text-[clamp(26px,2.3vw,34px)] font-extrabold leading-[1.14]">{p.texto}</h2>
       <div className="mt-4 flex max-w-[620px] flex-col gap-2.5" role="radiogroup" aria-label={p.texto}>
         {p.opciones.map((o) => (
-          <button key={o.id} role="radio" aria-checked={r[p.id] === o.id} onClick={() => setR({ ...r, [p.id]: o.id })} className="opcion">{o.texto}</button>
+          <button key={o.id} role="radio" aria-checked={r[p.id] === o.id} onClick={() => elegir(o.id)} className="opcion">{o.texto}</button>
         ))}
       </div>
       <p className={`ayuda ayuda-${p.funcion} m-0 mt-4 max-w-[620px] text-[17px] leading-[1.4]`}><strong className="ayuda-titulo">¿Qué significa esto?</strong> {p.ayuda}</p>
