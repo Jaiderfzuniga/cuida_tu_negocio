@@ -67,3 +67,17 @@ export interface Diagnostico {
 }
 
 export interface Perfil { id: string; email: string; rol: 'propietario' | 'investigador' }
+
+/** Encuesta de utilidad: se responde al terminar un diagnóstico de seguimiento (etapa dos). */
+export interface EncuestaUtilidad {
+  diagnosticoId: string;
+  fecha?: string;
+  usoHerramientas: boolean;
+  /** Ids del catálogo que el dueño dice haber usado. */
+  herramientas: string[];
+  otra?: string;
+  utilidadHerramientas?: 'muy' | 'algo' | 'poco' | 'nada';
+  utilidadPlataforma: 'muy' | 'util' | 'poco' | 'nada';
+  facilidad: 'muy_facil' | 'facil' | 'dificil' | 'muy_dificil';
+  comentario?: string;
+}

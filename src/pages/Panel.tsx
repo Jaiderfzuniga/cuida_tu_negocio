@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Pagina, Cargando } from '../components/Pagina';
 import { todosLosNegocios } from '../services/store';
 import type { Diagnostico, Negocio } from '../types';
 import { exportarExcel } from '../lib/exportarExcel';
+import { Pestanas, type PestanaPanel } from '../components/panel/ui';
+import { PanelUso } from '../components/panel/PanelUso';
+import { PanelEncuesta } from '../components/panel/PanelEncuesta';
 
 type Fila = { negocio: Negocio; diagnosticos: Diagnostico[] };
 const prom = (xs: number[]) => (xs.length ? Math.round(xs.reduce((a, b) => a + b, 0) / xs.length) : null);
@@ -11,8 +15,18 @@ export default function Panel() {
   const [filas, setFilas] = useState<Fila[] | null>(null);
   const [error, setError] = useState('');
   useEffect(() => { todosLosNegocios().then(setFilas).catch((e) => setError(e.message)); }, []);
+  const [params] = useSearchParams();
+  const ver = (params.get('ver') ?? 'negocios') as PestanaPanel;
   if (error) return <Pagina ancho="ancho" titulo="Panel del investigador"><p className="text-naranja-texto">{error}</p></Pagina>;
   if (!filas) return <Cargando />;
+  if (ver === 'uso' || ver === 'encuesta') {
+    return (
+      <Pagina ancho="ancho" volver="/" titulo="Panel del investigador">
+        <Pestanas activa={ver} />
+        {ver === 'uso' ? <PanelUso filas={filas} /> : <PanelEncuesta filas={filas} />}
+      </Pagina>
+    );
+  }
 
   const pre = (f: Fila) => f.diagnosticos.find((d) => d.momento === 'pre');
   // Regla del estudio: se compara el diagnóstico inicial con el PRIMER seguimiento; los demás intentos se muestran como evolución.
@@ -26,7 +40,8 @@ export default function Panel() {
     a === undefined ? <span className="text-tenue">—</span> : <>{a}%{b !== undefined && <> → <b style={{ color }}>{b}%</b></>}</>;
 
   return (
-    <Pagina ancho="ancho" volver="/" titulo="Negocios participantes">
+    <Pagina ancho="ancho" volver="/" titulo="Panel del investigador">
+      <Pestanas activa="negocios" />
       <div className="mt-5 flex justify-end"><button onClick={() => exportarExcel(filas)} className="btn btn-primario min-h-11 text-sm">Descargar datos en Excel</button></div>
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         {kpi('Negocios', String(filas.length))}
@@ -37,7 +52,7 @@ export default function Panel() {
       <div className="tarjeta mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-sm">
           <thead><tr className="text-left text-xs uppercase tracking-wide text-tenue">
-            {['Negocio', 'Identificar', 'Proteger', 'Recuperar', 'General', 'Estado'].map((h) => <th key={h} className="border-b border-borde px-4 py-3">{h}</th>)}
+            {['Negocio', 'Identificar', 'Proteger', 'Recuperar', 'General', 'Estado', ''].map((h) => <th key={h} className="border-b border-borde px-4 py-3">{h}</th>)}
           </tr></thead>
           <tbody>
             {filas.map((f) => {
@@ -55,10 +70,13 @@ export default function Panel() {
                     {f.diagnosticos.length > 1 && <div className="mt-1 text-xs text-tenue">{f.diagnosticos.length} intentos</div>}
                     {f.diagnosticos.length > 2 && <div className="mt-0.5 text-xs text-tenue">Evolución: {f.diagnosticos.map((d) => `${d.niveles.general}%`).join(' → ')}</div>}
                   </td>
+                  <td className="border-b border-borde px-4 py-3">
+                    <Link to={`/panel/negocio/${f.negocio.id}`} className="whitespace-nowrap font-bold text-naranja-texto underline underline-offset-4">Ver ficha</Link>
+                  </td>
                 </tr>
               );
             })}
-            {!filas.length && <tr><td colSpan={6} className="px-4 py-8 text-center text-tenue">Todavía no hay negocios registrados.</td></tr>}
+            {!filas.length && <tr><td colSpan={7} className="px-4 py-8 text-center text-tenue">Todavía no hay negocios registrados.</td></tr>}
           </tbody>
         </table>
       </div>

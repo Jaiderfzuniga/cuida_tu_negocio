@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Pagina, Cargando } from '../components/Pagina';
 import { Anillo3D } from '../components/Anillo3D';
@@ -15,6 +15,7 @@ import { InsigniasPanel } from '../components/Insignia';
 import { InsigniaLogro } from '../components/InsigniaLogro';
 import { Reporte } from '../components/Reporte';
 import { FUNCIONES } from '../types';
+import { encuestasDe } from '../services/store';
 
 const EXPLICA = {
   Identificar: 'no sabes bien qué equipos y cuentas tienes ni cuáles están en riesgo.',
@@ -50,6 +51,12 @@ export default function Resultado() {
     if (alcance) marcarVista(alcance, primero.id);
     setMostradas((m) => new Set(m).add(primero.id));
   };
+  // Etapa dos: si el dueño dejó la encuesta de utilidad «para después», se le recuerda aquí.
+  const [encuestaPendiente, setEncuestaPendiente] = useState(false);
+  useEffect(() => {
+    if (actual?.momento !== 'post') { setEncuestaPendiente(false); return; }
+    encuestasDe([actual.id]).then((e) => setEncuestaPendiente(e.length === 0)).catch(() => setEncuestaPendiente(false));
+  }, [actual?.id, actual?.momento]);
   if (cargando) return <Cargando />;
   if (!actual) return <Navigate to="/cuestionario" replace />;
   const n = actual.niveles;
@@ -86,6 +93,13 @@ export default function Resultado() {
         <p className="m-0 mt-3 max-w-[640px] text-[clamp(18px,1.45vw,21px)] leading-[1.38]">
           Tu punto más débil es <strong style={{ color: COLOR[debil].texto }}>{debil}</strong>: {EXPLICA[debil]}
         </p>
+      )}
+      {encuestaPendiente && (
+        <div className="tarjeta mt-5 max-w-[640px] px-5 py-4">
+          <p className="m-0 text-[clamp(17px,1.35vw,20px)] font-bold leading-[1.35]">Te falta contarnos qué tal te fue con la plataforma.</p>
+          <p className="m-0 mt-1 text-[16px] leading-[1.38]">Son 5 preguntas rápidas y nos ayudan mucho.</p>
+          <Link to={`/encuesta/${actual.id}`} className="btn btn-primario mt-3">Responder la encuesta</Link>
+        </div>
       )}
       {repetir && (
         <div className="aviso-repetir mt-5 max-w-[640px]">

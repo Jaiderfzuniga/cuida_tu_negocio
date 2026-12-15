@@ -4,6 +4,7 @@ import { SesionProvider, useSesion } from './hooks/useSesion';
 import { Cargando } from './components/Pagina';
 import Inicio from './pages/Inicio';
 import { Fallo } from './components/Fallo';
+import { RegistroDeVisitas } from './components/RegistroDeVisitas';
 
 const Ingresar = lazy(() => import('./pages/Ingresar'));
 const Negocio = lazy(() => import('./pages/Negocio'));
@@ -16,6 +17,8 @@ const Historial = lazy(() => import('./pages/Historial'));
 const Panel = lazy(() => import('./pages/Panel'));
 const NuevaClave = lazy(() => import('./pages/NuevaClave'));
 const Guias = lazy(() => import('./pages/Guias'));
+const Encuesta = lazy(() => import('./pages/Encuesta'));
+const FichaNegocio = lazy(() => import('./pages/FichaNegocio'));
 
 /** Exige sesión; con `negocio` exige además haber registrado el negocio; con `investigador`, ese rol. */
 function Protegida({ children, negocio, investigador }: { children: ReactNode; negocio?: boolean; investigador?: boolean }) {
@@ -31,6 +34,7 @@ export default function App() {
   return (
     <SesionProvider>
       <BrowserRouter basename={import.meta.env.BASE_URL}>
+        <RegistroDeVisitas />
         <Fallo>
         <Suspense fallback={<Cargando />}>
           <Routes>
@@ -45,7 +49,9 @@ export default function App() {
             <Route path="/resultado/:id" element={<Protegida negocio><Resultado /></Protegida>} />
             <Route path="/ruta/:id" element={<Protegida negocio><Ruta /></Protegida>} />
             <Route path="/historial" element={<Protegida negocio><Historial /></Protegida>} />
+            <Route path="/encuesta/:id" element={<Protegida negocio><Encuesta /></Protegida>} />
             <Route path="/panel" element={<Protegida investigador><Panel /></Protegida>} />
+            <Route path="/panel/negocio/:id" element={<Protegida investigador><FichaNegocio /></Protegida>} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
