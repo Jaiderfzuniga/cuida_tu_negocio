@@ -90,7 +90,7 @@ export default function ComoFunciona() {
           </div>
         </div>
         <div className="mt-9">
-          <Link to={destino} className="btn btn-panel">{perfil ? 'Hacer mi diagnóstico' : 'Crear mi cuenta y empezar →'}</Link>
+          <Link to={destino} className="btn btn-panel cta-llamada">{perfil ? 'Hacer mi diagnóstico' : 'Crear mi cuenta y empezar →'}</Link>
         </div>
       </section>
     </Pagina>

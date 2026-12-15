@@ -25,7 +25,7 @@ export default function Inicio() {
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap pc:mt-4">
           {perfil ? (
             <>
-              <Link to={negocio ? '/cuestionario' : '/negocio'} className="btn btn-primario">Hacer mi diagnóstico</Link>
+              <Link to={negocio ? '/cuestionario' : '/negocio'} className="btn btn-primario cta-llamada">Hacer mi diagnóstico</Link>
               <Link to="/historial" className="btn btn-secundario">Ver mi avance</Link>
             </>
           ) : (

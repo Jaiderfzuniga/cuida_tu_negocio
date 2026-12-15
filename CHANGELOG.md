@@ -2,6 +2,20 @@
 
 Registro de la evolución de la plataforma para la trazabilidad del trabajo de grado.
 
+## v2.8.0 — Insignias y celebración al desbloquearlas (14 dic. 2026)
+
+El jurado sugirió reconocer los avances de cada negocio con insignias. El investigador revisó varios diseños, eligió medallones en 3D con los mismos colores de los anillos del resultado y los probó en su computador varias veces, con diagnósticos de prueba, antes de subirlos (HU-43 a HU-45).
+
+- **Cinco insignias:** «Identificación al día», «Protegido» y «Preparado para recuperar» se ganan cuando esa función llega a 66 % o más; «Negocio protegido», cuando el nivel general llega a 66 % o más; y «Mejoraste tu seguridad», al repetir el diagnóstico con un nivel general más alto que el del primero. El 66 % es una propuesta provisional, que divide la escala de 0 a 100 en tres partes iguales; queda pendiente revisarla con el asesor.
+- **No cambian el puntaje ni la base de datos:** se calculan con los niveles que ya guarda cada diagnóstico. Los negocios que hicieron el pre-test antes de esta versión ven sus insignias sin que se haya tocado ningún dato, y la comparación pre-test/post-test queda igual.
+- **Dónde se ven:** en el resultado del último diagnóstico («Insignias») y en «Mi avance» («Mis insignias»). Las logradas tienen brillo y la etiqueta «Logrado» en letra blanca; las pendientes se ven en gris.
+- **Ficha de cada insignia:** al tocarla se abre una ficha con qué significa, cómo se desbloquea y cuánto le falta al negocio. En modo oscuro tiene un fondo propio para que el texto no se mezcle con lo de atrás.
+- **Celebración en pantalla completa:** en cada intento nuevo, cada insignia desbloqueada aparece en grande, una tras otra, durante unos 4 segundos o hasta que se toca la pantalla. No se repite al recargar el mismo resultado. En «Mi avance», las insignias logradas hacen además un pequeño destello cada vez que se entra.
+- **Correcciones al probarla:** la celebración a veces no salía porque se decidía antes de que terminaran de cargar los diagnósticos; desde la segunda insignia en adelante pasaban demasiado rápido; y los títulos largos no quedaban centrados.
+- **Ánimo después del primer diagnóstico (HU-44):** el robot muestra solo su primer consejo, resaltado, y saluda con un gesto distinto cada vez. Los botones «Hacer mi diagnóstico», «Ver cómo llegar al 100 %» y «Seguir mi ruta» parpadean unos 5 segundos para señalar el siguiente paso, con un efecto distinto en modo claro y oscuro, y no parpadean si el celular tiene activada la opción de reducir movimiento.
+- **Cuestionario más ágil (HU-45):** tocar otra vez la opción ya marcada pasa a la siguiente pregunta; el botón «Siguiente» sigue funcionando. En la última pregunta no avanza solo: el diagnóstico se guarda solo con «Ver mi resultado».
+- Archivos: `src/lib/insignias.ts`, `src/lib/insigniasVistas.ts`, `src/components/Insignia.tsx` y `src/components/InsigniaLogro.tsx` (nuevos), `src/pages/Resultado.tsx`, `src/pages/Historial.tsx`, `src/pages/Cuestionario.tsx`, `src/pages/Inicio.tsx`, `src/pages/ComoFunciona.tsx`, `src/components/Robot.tsx`, `src/styles/index.css` y `tests/insignias.test.ts` (nuevo).
+
 ## v2.7.7 — Guía para crear una contraseña segura (5 dic. 2026)
 
 El investigador pidió agregar en «Guías» una guía que enseñe a crear una contraseña fuerte y que diga qué apps del catálogo ayudan a proteger las demás. Revisó cómo quedaba en su computador y pidió resaltar lo que no se debe hacer antes de subirla (HU-42).

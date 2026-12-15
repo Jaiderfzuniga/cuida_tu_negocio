@@ -4,28 +4,42 @@ import chica480 from '../assets/chica-480.webp';
 import chica720 from '../assets/chica-720.webp';
 import robot from '../assets/robot.webp';
 
+/** Variantes del saludo del robot, para que no se vea siempre el mismo gesto. */
+const SALUDOS = ['saludar', 'robot-salto', 'robot-gira'];
+const saludoAlAzar = () => SALUDOS[Math.floor(Math.random() * SALUDOS.length)];
+
 /**
  * Mascota de la plataforma, como acompañante pequeño de cada pantalla.
- * Con `consejos`, al pasar el mouse o tocarlo saluda y muestra un consejo en un globo; al tocarlo otra vez pasa al siguiente.
+ * Con `consejos`, al pasar el mouse o tocarlo saluda (con un gesto al azar) y muestra un
+ * consejo en un globo; al tocarlo otra vez pasa al siguiente. Con `autoMostrar` el primer
+ * consejo sale solo, poco después de montarse (para motivar justo después de un hito, p. ej.
+ * el primer diagnóstico), sin esperar a que lo toquen.
  */
-export function Robot({ alto = 150, className = '', consejos, globo = 'izquierda' }: { alto?: number; className?: string; consejos?: string[]; globo?: 'izquierda' | 'abajo' }) {
+export function Robot({ alto = 150, className = '', consejos, globo = 'izquierda', autoMostrar = false }: { alto?: number; className?: string; consejos?: string[]; globo?: 'izquierda' | 'abajo'; autoMostrar?: boolean }) {
   const [i, setI] = useState(0);
   const [visible, setVisible] = useState(false);
   const [salto, setSalto] = useState(0);
+  const [saludo, setSaludo] = useState(SALUDOS[0]);
+  useEffect(() => {
+    if (!autoMostrar || !consejos?.length) return;
+    const t = setTimeout(() => { setVisible(true); setSalto((n) => n + 1); setSaludo(saludoAlAzar()); }, 700);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoMostrar]);
   if (!consejos?.length) return <img src={robot} alt="" width={Math.round(alto * 0.75)} height={alto} className={`flotar ${className}`} />;
-  const mostrar = () => { if (!visible) { setVisible(true); setSalto((n) => n + 1); } };
-  const siguiente = () => { if (visible) setI((n) => (n + 1) % consejos.length); setVisible(true); setSalto((n) => n + 1); };
+  const mostrar = () => { if (!visible) { setVisible(true); setSalto((n) => n + 1); setSaludo(saludoAlAzar()); } };
+  const siguiente = () => { if (visible) setI((n) => (n + 1) % consejos.length); setVisible(true); setSalto((n) => n + 1); setSaludo(saludoAlAzar()); };
   return (
     <div className={`relative ${className}`}>
       {visible && (
-        <div key={i} role="status" className={`globo globo-${globo} absolute z-10 w-[min(260px,62vw)] text-left`}>
+        <div key={i} role="status" className={`globo globo-${globo} ${autoMostrar && i === 0 ? 'globo-destacado' : ''} absolute z-10 w-[min(260px,62vw)] text-left`}>
           <button onClick={() => setVisible(false)} aria-label="Cerrar consejo" className="globo-cerrar">×</button>
           <p className="m-0 pr-5 text-[15px] font-semibold leading-snug">{consejos[i]}</p>
           {consejos.length > 1 && <p className="m-0 mt-1 text-[12px] font-bold opacity-70">Toca el robot para otro consejo · {i + 1} de {consejos.length}</p>}
         </div>
       )}
       <button onMouseEnter={mostrar} onClick={siguiente} aria-label="Ver un consejo del robot" className="flotar block cursor-pointer border-0 bg-transparent p-0">
-        <img key={salto} src={robot} alt="" width={Math.round(alto * 0.75)} height={alto} className={salto ? 'saludar block' : 'block'} />
+        <img key={salto} src={robot} alt="" width={Math.round(alto * 0.75)} height={alto} className={salto ? `${saludo} block` : 'block'} />
       </button>
     </div>
   );

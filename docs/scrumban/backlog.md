@@ -49,5 +49,8 @@ Ejemplo: 10 de 12 negocios venden por WhatsApp y cobran por Nequi (H7) → RF-17
 | HU-40 | Como propietario, quiero elegir el tipo de mi negocio en una lista clara, con íconos y del mismo estilo de la página, para encontrarlo rápido en el celular. | Revisión del investigador (18/11) → RNF-02, RNF-03 | I6 | Hecho (18/11) |
 | HU-41 | Como propietario, quiero poder ver la contraseña que escribo al crear mi cuenta o ingresar, para comprobar que la escribí bien. | Revisión del investigador (20/11) → RNF-02, RNF-03 | I6 | Hecho (20/11) |
 | HU-42 | Como propietario, quiero una guía que me enseñe a crear una contraseña segura y me diga qué apps protegen mis otras apps, para que no me roben las cuentas del negocio. | Revisión del investigador (05/12) → RF-11 | I6 | Hecho (05/12) |
+| HU-43 | Como propietario, quiero ganar insignias cuando una función o todo mi negocio llega a un nivel aceptable, y saber cómo se desbloquea cada una, para animarme a mejorar. | Sugerencia del jurado → Objetivo 3 | I6 | Hecho (14/12) |
+| HU-44 | Como propietario, quiero que la plataforma me anime después del primer diagnóstico y me señale el siguiente paso, para saber qué hacer. | Sugerencia del asesor y el jurado → RNF-02, RNF-03 | I6 | Hecho (14/12) |
+| HU-45 | Como propietario, quiero pasar a la siguiente pregunta tocando otra vez la opción que elegí, sin perder el botón «Siguiente». | Revisión del investigador (14/12) → RNF-02 | I6 | Hecho (14/12) |
 
 Para agregar una historia: asígnale el siguiente código (HU-26…), enlázala a un requisito y ubícala en **Por hacer**.
