@@ -10,6 +10,7 @@ import { useDiagnosticos } from '../hooks/useDiagnostico';
 import { rutaAl100 } from '../lib/motor';
 import { funcionMasDebil } from '../lib/puntaje';
 import { COLOR } from '../lib/colores';
+import { registrar } from '../services/registro';
 import type { Funcion, Negocio } from '../types';
 
 const EQUIPO: Record<Equipo, string> = { android: 'Celular Android', iphone: 'iPhone', pc: 'Computador', todos: 'Celular y computador' };
@@ -128,6 +129,7 @@ export default function Guias() {
   /** Abre una guía y baja hasta ella (acceso rápido y enlaces desde la ruta). */
   const ir = (id: string) => {
     setAbierta(id);
+    registrar('guia', 'guias', id); // guía que la persona eligió abrir (no la que se abre sola al cargar)
     setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   };
   useEffect(() => { if (objetivo) ir(objetivo); }, [objetivo]);
@@ -180,7 +182,7 @@ export default function Guias() {
           const ver = abierta === g.id;
           return (
             <article key={g.id} id={g.id} className="scroll-mt-24">
-              <button onClick={() => setAbierta(ver ? null : g.id)} aria-expanded={ver}
+              <button onClick={() => { if (!ver) registrar('guia', 'guias', g.id); setAbierta(ver ? null : g.id); }} aria-expanded={ver}
                 className="flex w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left text-texto pc:gap-4">
                 <span className="w-9 flex-none font-display text-[38px] font-black leading-[52px] tracking-tight">{k + 1}</span>
                 {h && <Logo h={h} />}

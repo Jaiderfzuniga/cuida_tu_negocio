@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { paginaDe, registrar } from '../services/registro';
 import { guiaPropiaDe } from '../data/guias';
 import type { Herramienta } from '../types';
 import { COLOR } from '../lib/colores';
@@ -15,6 +16,9 @@ export function TarjetaHerramienta({ h, cabeza, extra, nota, abierta = false, co
   conGuia?: boolean;
 }) {
   const [ver, setVer] = useState(abierta);
+  const { pathname } = useLocation();
+  // Cada clic en un enlace oficial se anota para el panel del investigador (Uso de la web).
+  const anotarClic = () => registrar('clic_herramienta', paginaDe(pathname) ?? 'herramientas', h.id);
   const c = COLOR[h.funcion];
   const nombre = h.nombre.split(' (')[0];
   const guia = conGuia ? guiaPropiaDe(h.id) : undefined;
@@ -46,9 +50,9 @@ export function TarjetaHerramienta({ h, cabeza, extra, nota, abierta = false, co
             {!h.espanol && <span className="rounded-full border-2 border-borde px-3 py-1">En inglés</span>}
           </div>
           <div className="flex flex-wrap gap-2">
-            <a href={h.url} target="_blank" rel="noopener noreferrer" className="btn btn-primario btn-chico">{h.textoUrl ?? `Abrir ${nombre}`} ↗</a>
+            <a href={h.url} target="_blank" rel="noopener noreferrer" onClick={anotarClic} className="btn btn-primario btn-chico">{h.textoUrl ?? `Abrir ${nombre}`} ↗</a>
             {h.enlaces?.map((e) => (
-              <a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" className="btn btn-secundario btn-chico">{e.texto} ↗</a>
+              <a key={e.url} href={e.url} target="_blank" rel="noopener noreferrer" onClick={anotarClic} className="btn btn-secundario btn-chico">{e.texto} ↗</a>
             ))}
             {guia && <Link to={`/guias#${guia.id}`} className="btn btn-secundario btn-chico">Ver guía paso a paso</Link>}
           </div>

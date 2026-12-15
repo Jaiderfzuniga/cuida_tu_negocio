@@ -44,7 +44,8 @@ export default function Cuestionario() {
       const extra = refuerzo(negocio!, ruta.map((p) => p.herramienta.id), ruta.length ? 1 : 2);
       const recs = [...ruta.map((p) => ({ herramientaId: p.herramienta.id, puntos: p.puntos })), ...extra.map((h) => ({ herramientaId: h.id, puntos: 0 }))];
       const d = await guardarDiagnostico(negocio!.id!, r, niveles, recs);
-      nav(`/resultado/${d.id}`);
+      // Etapa dos: al terminar un seguimiento, primero la encuesta de utilidad y luego el resultado.
+      nav(d.momento === 'post' ? `/encuesta/${d.id}` : `/resultado/${d.id}`);
     } catch (e) { alert((e as Error).message); setGuardando(false); }
   }
 

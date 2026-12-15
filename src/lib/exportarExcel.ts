@@ -1,4 +1,6 @@
-import type { Diagnostico, Negocio } from '../types';
+import type { Diagnostico, EncuestaUtilidad, Negocio } from '../types';
+import { porId } from '../data/catalogo';
+import { FACILIDAD, PREGUNTAS_ENCUESTA, textoDe, UTILIDAD_HERRAMIENTAS, UTILIDAD_PLATAFORMA } from './encuesta';
 import { FUNCIONES } from '../types';
 import { PREGUNTAS } from '../data/preguntas';
 
@@ -179,5 +181,61 @@ export async function exportarExcel(todas: Fila[]) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   a.download = `escudo-digital-diagnosticos-${new Date().toISOString().slice(0, 10)}.xlsx`;
+  a.click();
+}
+
+export type RespuestaEncuesta = { negocio: Negocio; encuesta: EncuestaUtilidad; primera: boolean };
+
+/**
+ * Exporta la encuesta de utilidad (etapa dos): una fila por respuesta, con cada pregunta en su columna,
+ * y una hoja con el texto de las preguntas y sus opciones. «¿Cuenta para el estudio?» marca la primera
+ * respuesta de cada negocio, que es la que usan los resúmenes del panel.
+ */
+export async function exportarEncuesta(respuestas: RespuestaEncuesta[]) {
+  const ExcelJS = (await import('exceljs')).default;
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Escudo Digital';
+  const cabecera = (ws: import('exceljs').Worksheet) => {
+    const r = ws.getRow(1);
+    r.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+    r.alignment = { vertical: 'middle', horizontal: 'center', wrapText: true };
+    r.height = 48;
+    r.eachCell((c) => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: NEGRO } }; });
+    ws.views = [{ state: 'frozen', ySplit: 1 }];
+  };
+
+  const ws = wb.addWorksheet('Encuesta de utilidad');
+  ws.columns = [
+    { header: 'Negocio', width: 26 }, { header: 'Tipo de negocio', width: 22 }, { header: 'Fecha', width: 12 },
+    { header: '¿Cuenta para el estudio? (primera respuesta)', width: 18 },
+    { header: PREGUNTAS_ENCUESTA.uso, width: 22 }, { header: PREGUNTAS_ENCUESTA.cuales, width: 44 },
+    { header: PREGUNTAS_ENCUESTA.utilidadHerramientas, width: 22 }, { header: PREGUNTAS_ENCUESTA.utilidadPlataforma, width: 26 },
+    { header: PREGUNTAS_ENCUESTA.facilidad, width: 18 }, { header: PREGUNTAS_ENCUESTA.comentario, width: 50 },
+  ];
+  for (const { negocio, encuesta: e, primera } of respuestas) {
+    const cuales = e.usoHerramientas
+      ? [...e.herramientas.map((id) => porId(id)?.nombre.split(' (')[0] ?? id), ...(e.otra ? [`Otra: ${e.otra}`] : [])].join(', ') : '';
+    const r = ws.addRow([negocio.nombre, negocio.tipo, e.fecha ? fecha(e.fecha) : '', primera ? 'Sí' : 'No',
+      e.usoHerramientas ? 'Sí' : 'No', cuales, textoDe(UTILIDAD_HERRAMIENTAS, e.utilidadHerramientas),
+      textoDe(UTILIDAD_PLATAFORMA, e.utilidadPlataforma), textoDe(FACILIDAD, e.facilidad), e.comentario ?? '']);
+    r.alignment = { wrapText: true, vertical: 'top' };
+  }
+  cabecera(ws);
+
+  const pre = wb.addWorksheet('Preguntas');
+  pre.columns = [{ header: 'Pregunta', width: 70 }, { header: 'Opciones', width: 60 }];
+  pre.addRow([PREGUNTAS_ENCUESTA.uso, 'Sí · No']);
+  pre.addRow([PREGUNTAS_ENCUESTA.cuales, 'Las herramientas de la ruta del intento anterior, más «Otra» (puede marcar varias)']);
+  pre.addRow([PREGUNTAS_ENCUESTA.utilidadHerramientas, UTILIDAD_HERRAMIENTAS.map((o) => o.texto).join(' · ') + ' (solo si usó alguna)']);
+  pre.addRow([PREGUNTAS_ENCUESTA.utilidadPlataforma, UTILIDAD_PLATAFORMA.map((o) => o.texto).join(' · ')]);
+  pre.addRow([PREGUNTAS_ENCUESTA.facilidad, FACILIDAD.map((o) => o.texto).join(' · ')]);
+  pre.addRow([PREGUNTAS_ENCUESTA.comentario, 'Texto libre (opcional)']);
+  pre.eachRow((r) => { r.alignment = { wrapText: true, vertical: 'top' }; });
+  cabecera(pre);
+
+  const buf = await wb.xlsx.writeBuffer();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+  a.download = `escudo-digital-encuesta-utilidad-${new Date().toISOString().slice(0, 10)}.xlsx`;
   a.click();
 }

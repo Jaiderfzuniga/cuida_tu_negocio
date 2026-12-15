@@ -52,5 +52,8 @@ Ejemplo: 10 de 12 negocios venden por WhatsApp y cobran por Nequi (H7) → RF-17
 | HU-43 | Como propietario, quiero ganar insignias cuando una función o todo mi negocio llega a un nivel aceptable, y saber cómo se desbloquea cada una, para animarme a mejorar. | Sugerencia del jurado → Objetivo 3 | I6 | Hecho (14/12) |
 | HU-44 | Como propietario, quiero que la plataforma me anime después del primer diagnóstico y me señale el siguiente paso, para saber qué hacer. | Sugerencia del asesor y el jurado → RNF-02, RNF-03 | I6 | Hecho (14/12) |
 | HU-45 | Como propietario, quiero pasar a la siguiente pregunta tocando otra vez la opción que elegí, sin perder el botón «Siguiente». | Revisión del investigador (14/12) → RNF-02 | I6 | Hecho (14/12) |
+| HU-46 | Como investigador, quiero abrir la ficha de cada negocio con sus intentos, sus respuestas antes y después, las herramientas de su ruta que abrió y sus insignias, para analizar cada caso. | Revisión del investigador (15/12) → Objetivo 4 | I6 | Hecho (15/12) |
+| HU-47 | Como investigador, quiero ver cuántas visitas tiene la web, qué herramientas abren y qué guías leen, como evidencia del uso de la plataforma. | Revisión del investigador (15/12) → Objetivo 4 | I6 | Hecho (15/12) |
+| HU-48 | Como investigador, quiero que el propietario responda la encuesta de utilidad al terminar su seguimiento y ver y descargar sus respuestas en el panel, para medir la utilidad percibida. | Propuesta del investigador, pendiente de aprobación del asesor → Objetivo 4 | I6 | Hecho (15/12) |
 
 Para agregar una historia: asígnale el siguiente código (HU-26…), enlázala a un requisito y ubícala en **Por hacer**.

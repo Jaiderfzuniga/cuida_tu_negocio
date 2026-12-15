@@ -2,6 +2,17 @@
 
 Registro de la evolución de la plataforma para la trazabilidad del trabajo de grado.
 
+## v2.9.0 — Panel del investigador: ficha, uso de la web y encuesta de utilidad (15 dic. 2026)
+
+Pensando en la validación (objetivo 4), el investigador pidió ampliar su panel. Primero revisó bocetos de cada pantalla y quitó lo que no tenía relación con su trabajo: los seguimientos pendientes, los negocios por nivel, las prácticas que más faltan y la pestaña de resultados, porque esos análisis los hará con el Excel (HU-46 a HU-48).
+
+- **Pestañas:** el panel ahora se llama «Panel del investigador» y tiene tres pestañas: Negocios (la tabla de siempre), Uso de la web y Encuesta de utilidad.
+- **Ficha de cada negocio (HU-46):** desde «Ver ficha» se ven sus intentos (el inicial y el primer seguimiento marcados), el nivel de cada respuesta antes y después según la rúbrica, qué herramientas de su ruta abrió, sus insignias y su uso de la web.
+- **Uso de la web (HU-47):** se empezaron a registrar las páginas vistas, los clics en los enlaces oficiales de las herramientas y las guías que la persona abre. La pestaña muestra visitas por día o semana, clics por función, páginas más vistas, herramientas con más clics y herramientas más recomendadas, con filtro de 7 días, 30 días o desde el inicio. No se guardan datos personales, y las visitas del investigador no se cuentan.
+- **Encuesta de utilidad (HU-48):** al terminar un diagnóstico de seguimiento (etapa dos), antes del resultado, el propietario responde 5 preguntas sobre la utilidad de las herramientas y de la plataforma y su facilidad de uso. En la pregunta 2 aparecen las herramientas que se le recomendaron en el intento anterior. Puede responderla después; su resultado se lo recuerda. La pestaña resume las respuestas (una por negocio, la primera) y las descarga en Excel con cada pregunta en su columna. Llevar la encuesta dentro de la plataforma queda pendiente de la aprobación del asesor.
+- **Base de datos:** se agregaron dos tablas, `evento` y `encuesta_utilidad`, con reglas de acceso: cada persona solo anota lo suyo y solo el investigador lo lee. No se cambió nada de lo que ya existía. Al probar las reglas se encontró que la visita de alguien sin sesión daba error, y se corrigió con una regla para cada tipo de usuario.
+- Archivos: `src/services/registro.ts`, `src/components/RegistroDeVisitas.tsx`, `src/components/panel/` (`ui.tsx`, `PanelUso.tsx`, `PanelEncuesta.tsx`), `src/pages/Encuesta.tsx`, `src/pages/FichaNegocio.tsx` y `src/lib/encuesta.ts` (nuevos); `src/pages/Panel.tsx`, `src/pages/Cuestionario.tsx`, `src/pages/Resultado.tsx`, `src/pages/Guias.tsx`, `src/components/TarjetaHerramienta.tsx`, `src/lib/exportarExcel.ts`, `src/services/store.ts`, `src/types/index.ts`, `src/App.tsx`; `supabase/migrations/003_uso_y_encuesta.sql` y `004_evento_reglas_por_rol.sql` (nuevos).
+
 ## v2.8.0 — Insignias y celebración al desbloquearlas (14 dic. 2026)
 
 El jurado sugirió reconocer los avances de cada negocio con insignias. El investigador revisó varios diseños, eligió medallones en 3D con los mismos colores de los anillos del resultado y los probó en su computador varias veces, con diagnósticos de prueba, antes de subirlos (HU-43 a HU-45).

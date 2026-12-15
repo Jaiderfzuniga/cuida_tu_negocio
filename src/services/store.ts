@@ -1,4 +1,4 @@
-import type { Diagnostico, Negocio, Niveles, Perfil, Respuestas } from '../types';
+import type { Diagnostico, EncuestaUtilidad, Negocio, Niveles, Perfil, Respuestas } from '../types';
 import { supabase } from './supabase';
 
 /**
@@ -9,7 +9,7 @@ import { supabase } from './supabase';
 // ───────── Modo demostración ─────────
 const LS = 'escudo-demo';
 type Demo = { usuarios: { email: string; clave: string; id: string; rol: Perfil['rol'] }[]; sesion?: string;
-  negocios: (Negocio & { owner: string })[]; diagnosticos: Diagnostico[] };
+  negocios: (Negocio & { owner: string })[]; diagnosticos: Diagnostico[]; encuestas?: EncuestaUtilidad[] };
 const leer = (): Demo => {
   try { return JSON.parse(localStorage.getItem(LS) || '') as Demo; } catch { return { usuarios: [], negocios: [], diagnosticos: [] }; }
 };
@@ -167,6 +167,41 @@ export async function todosLosNegocios(): Promise<{ negocio: Negocio; diagnostic
   }
   const d = leer();
   return d.negocios.map((n) => ({ negocio: n, diagnosticos: d.diagnosticos.filter((x) => x.negocioId === n.id) }));
+}
+
+// ───────── Encuesta de utilidad (etapa dos) ─────────
+export async function guardarEncuesta(e: EncuestaUtilidad): Promise<void> {
+  if (supabase) {
+    const { error } = await supabase.from('encuesta_utilidad').insert({
+      diagnostico_id: e.diagnosticoId, uso_herramientas: e.usoHerramientas, herramientas: e.herramientas,
+      otra: e.otra?.trim() || null, utilidad_herramientas: e.usoHerramientas ? e.utilidadHerramientas ?? null : null,
+      utilidad_plataforma: e.utilidadPlataforma, facilidad: e.facilidad, comentario: e.comentario?.trim() || null,
+    });
+    // Ya respondida (por ejemplo, con dos pestañas abiertas): no es un error para el dueño.
+    if (error && error.code !== '23505') throw new Error(error.message);
+    return;
+  }
+  const d = leer();
+  d.encuestas = [...(d.encuestas ?? []).filter((x) => x.diagnosticoId !== e.diagnosticoId), { ...e, fecha: new Date().toISOString() }];
+  guardar(d);
+}
+
+/** Encuestas de los diagnósticos dados (el dueño ve las suyas; el investigador, todas). */
+export async function encuestasDe(diagnosticoIds?: string[]): Promise<EncuestaUtilidad[]> {
+  if (supabase) {
+    let q = supabase.from('encuesta_utilidad').select('*').order('fecha');
+    if (diagnosticoIds) {
+      if (!diagnosticoIds.length) return [];
+      q = q.in('diagnostico_id', diagnosticoIds);
+    }
+    const { data, error } = await q;
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((f) => ({ diagnosticoId: f.diagnostico_id, fecha: f.fecha, usoHerramientas: f.uso_herramientas,
+      herramientas: f.herramientas ?? [], otra: f.otra ?? undefined, utilidadHerramientas: f.utilidad_herramientas ?? undefined,
+      utilidadPlataforma: f.utilidad_plataforma, facilidad: f.facilidad, comentario: f.comentario ?? undefined }));
+  }
+  const todas = leer().encuestas ?? [];
+  return diagnosticoIds ? todas.filter((e) => diagnosticoIds.includes(e.diagnosticoId)) : todas;
 }
 
 // ───────── Conversión de filas ─────────
