@@ -7,9 +7,9 @@ import { FUNCIONES } from '../types';
  * diagnóstico. No agregan datos nuevos: se calculan a partir de los niveles que ya guarda
  * cada Diagnostico (RF-03), así que no requieren cambios en Supabase.
  *
- * El umbral de 66 % retoma la propuesta conversada con el asesor (0–32 Alta vulnerabilidad,
- * 33–65 Moderada, 66–100 Aceptable). Falta documentarla formalmente en sustento-puntaje.md;
- * mientras tanto, queda centralizada aquí para ajustarla en un solo lugar.
+ * El umbral de 66 % es una propuesta provisional: divide la escala de 0 a 100 en tres partes
+ * iguales y la insignia se gana en la parte más alta. Falta revisarlo con el asesor y
+ * documentarlo en sustento-puntaje.md; queda aquí para ajustarlo en un solo lugar.
  */
 export const UMBRAL_ACEPTABLE = 66;
 
