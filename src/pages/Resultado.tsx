@@ -104,7 +104,7 @@ export default function Resultado() {
         </div>
       )}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-        <Link to={`/ruta/${actual.id}`} className="btn btn-primario cta-llamada">{n.general < 100 ? 'Ver cómo llegar al 100 %' : 'Ver mis herramientas'}</Link>
+        <Link to={`/ruta/${actual.id}`} className={`btn btn-primario ${cola.length ? '' : 'cta-llamada'}`}>{n.general < 100 ? 'Ver cómo llegar al 100 %' : 'Ver mis herramientas'}</Link>
         <Link to="/historial" className="btn btn-secundario">Ver mi avance</Link>
         <button className="btn btn-secundario" onClick={() => window.print()}>Descargar o imprimir</button>
       </div>
